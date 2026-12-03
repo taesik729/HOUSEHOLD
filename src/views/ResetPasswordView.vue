@@ -63,7 +63,7 @@ async function submit() {
   if (error) {
     message.value = '세션이 만료됐습니다. 이메일 링크를 다시 클릭해주세요.'; isError.value = true
   } else {
-    try { await supabase.auth.signOut() } catch (e) {}
+    try { await supabase.auth.signOut({ scope: 'local' }) } catch (e) {}
     message.value = '✅ 변경 완료! 이 창을 닫고 앱으로 돌아가세요.'
     isError.value = false
   }

@@ -220,7 +220,7 @@ async function withdraw() {
   await supabase.from('household_ledger').delete().eq('user_id', auth.user.id)
   await supabase.from('household_categories').delete().eq('user_id', auth.user.id)
   await supabase.rpc('delete_user')
-  try { await supabase.auth.signOut() } catch (e) {}
+  try { await supabase.auth.signOut({ scope: 'local' }) } catch (e) {}
   localStorage.removeItem('household-auth')
   window.location.href = '/login'
 }
