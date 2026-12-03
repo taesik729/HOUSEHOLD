@@ -376,3 +376,9 @@ public class MainActivity extends BridgeActivity {
 - "실행합니다" 하고 그냥 넘어가지 않음
 - 모든 세션에 적용
 - **구현 전 설계 먼저**: 새 기능 구현 전 반드시 폴더 구조·상태 흐름을 먼저 설계하고 사용자 확인 후 구현
+
+## 다음 버전(21, 1.0.6) 계획 (2026-12-03)
+- 20(1.0.5)은 Play 검토 중 (로그아웃 `scope: 'local'`, minSdkVersion 24, 로그인 세부정보 테스트 계정 등록)
+- **21에는 하드웨어 뒤로가기 수정만 포함**: `src/main.js`의 `backButton` 리스너(홈·로그인에서 종료, 개인정보방침·재설정은 로그인으로, 그 외 `router.back()`). 코드는 이미 `main`에 있음 → 20이 게시된 뒤 versionCode 21 / versionName 1.0.6, `npm run build` → `npx cap sync android` → AAB
+- 로컬 브랜치 `wip-admob`(광고 3초 지연·margin 0·adjustNothing·postinstall 패치)은 7월 3일 최종 해결(margin 60)과 충돌해서 **적용하지 않기로 함**, 보관만. 필요하면 `postinstall` 한 줄만 따로 가져올 수 있음
+- 공통 점검 항목은 `C:\work\FARM\앱공통체크리스트.md`
