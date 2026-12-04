@@ -21,17 +21,30 @@ onMounted(async () => {
   if (!ADMOB_CONFIG.showAds) return
 
   try {
-    const { AdMob, BannerAdSize, BannerAdPosition } = await import('@capacitor-community/admob')
+    const { AdMob, BannerAdSize, BannerAdPosition, BannerAdPluginEvents } = await import('@capacitor-community/admob')
     await AdMob.initialize({
       requestTrackingAuthorization: false,
       testingDevices: [],
       initializeForTesting: false
     })
+
+    // 배너가 차지하는 하단 높이(px)를 CSS 변수로 알려서 모달 저장 버튼·하단 네비가 가려지지 않게 한다.
+    // (main.css의 var(--ad-banner-height) 가 이 값을 쓴다. 설정하는 코드가 없으면 항상 0이 되어 효과가 없다)
+    const MARGIN = 60          // showBanner margin 과 같은 값
+    const FALLBACK_H = 90      // 이벤트 값이 이상할 때 쓰는 적응형 배너 높이 여유값
+    const setAdHeight = h => document.documentElement.style.setProperty('--ad-banner-height', h + 'px')
+    setAdHeight(FALLBACK_H + MARGIN)  // 이벤트가 안 와도 일단 가려지지 않도록 기본값 적용
+    AdMob.addListener(BannerAdPluginEvents.SizeChanged, info => {
+      const h = Number(info?.height)
+      // 플러그인이 레이아웃 전/버그로 0 또는 비정상적으로 큰 값을 줄 수 있어 범위 밖이면 기본값 유지
+      setAdHeight((h >= 30 && h <= 150 ? h : FALLBACK_H) + MARGIN)
+    })
+
     await AdMob.showBanner({
       adId:     ADMOB_CONFIG.bannerId,
       adSize:   BannerAdSize.ADAPTIVE_BANNER,
       position: BannerAdPosition.BOTTOM_CENTER,
-      margin:   60,
+      margin:   MARGIN,
     })
   } catch (e) {
     console.warn('AdMob error:', e)
