@@ -61,11 +61,14 @@
     <!-- 카테고리 추가/수정 모달 -->
     <div v-if="showCatModal" class="modal-overlay" @click.self="closeCatModal">
       <div class="modal">
-        <div class="modal-hd">
-          <div class="modal-title">{{ editCat ? '카테고리 수정' : '카테고리 추가' }}</div>
-          <button class="icon-btn" @click="closeCatModal"><i class="ti ti-x"></i></button>
+        <div class="modal-fixed-hd">
+          <div class="modal-hd">
+            <div class="modal-title">{{ editCat ? '카테고리 수정' : '카테고리 추가' }}</div>
+            <button class="icon-btn" @click="closeCatModal"><i class="ti ti-x"></i></button>
+          </div>
         </div>
 
+        <div class="modal-body">
         <div class="form-group">
           <label class="form-label">카테고리명</label>
           <input v-model="catForm.name" class="form-input" placeholder="예: 헬스·운동" />
@@ -98,6 +101,7 @@
         </div>
 
         <p v-if="catError" style="font-size:13px;color:var(--expense)">{{ catError }}</p>
+        </div>
 
         <div class="modal-ft">
           <button class="btn-primary" @click="saveCat" :disabled="saving">
@@ -110,10 +114,13 @@
     <!-- 탈퇴 확인 모달 -->
     <div v-if="showWithdraw" class="modal-overlay" @click.self="showWithdraw = false">
       <div class="modal">
-        <div class="modal-hd">
-          <div class="modal-title">회원 탈퇴</div>
-          <button class="icon-btn" @click="showWithdraw = false"><i class="ti ti-x"></i></button>
+        <div class="modal-fixed-hd">
+          <div class="modal-hd">
+            <div class="modal-title">회원 탈퇴</div>
+            <button class="icon-btn" @click="showWithdraw = false"><i class="ti ti-x"></i></button>
+          </div>
         </div>
+        <div class="modal-body">
         <div style="font-size:14px;color:var(--text-sub);line-height:1.7;padding:4px 0">
           탈퇴 시 <strong style="color:var(--expense)">모든 가계부 데이터가 삭제</strong>되며 복구할 수 없습니다.
         </div>
@@ -122,6 +129,7 @@
           <input v-model="confirmPw" type="text" class="form-input" placeholder="탈퇴" />
         </div>
         <p v-if="withdrawError" style="font-size:13px;color:var(--expense)">{{ withdrawError }}</p>
+        </div>
         <div class="modal-ft" style="display:flex;gap:8px">
           <button class="btn-secondary" style="flex:1" @click="showWithdraw = false">취소</button>
           <button class="btn-primary" style="flex:1;background:var(--expense)" @click="withdraw" :disabled="withdrawing">
