@@ -69,6 +69,7 @@
 
     <button class="btn-fab" @click="showModal=true"><i class="ti ti-plus"></i></button>
     <LedgerModal v-if="showModal" :edit-row="editRow" @close="closeModal" @saved="onSaved" />
+    <ConfirmModal v-if="delId !== null" message="이 내역을 삭제하시겠습니까?" @ok="doRemove" @cancel="delId = null" />
   </AppLayout>
 </template>
 
@@ -76,6 +77,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import LedgerModal from '@/components/LedgerModal.vue'
+import ConfirmModal from '@/components/ConfirmModal.vue'
 import { supabase } from '@/supabase/client'
 import { useAuthStore } from '@/stores/auth'
 import { formatDate } from '@/utils/category.js'
@@ -129,8 +131,11 @@ async function load() {
   loading.value = false
 }
 
-async function remove(id) {
-  if (!confirm('삭제하시겠습니까?')) return
+const delId = ref(null)
+function remove(id) { delId.value = id }
+async function doRemove() {
+  const id = delId.value
+  delId.value = null
   await supabase.from('household_ledger').delete().eq('id', id)
   load()
 }
