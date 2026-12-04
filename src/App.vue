@@ -33,11 +33,32 @@ onMounted(async () => {
     const MARGIN = 60          // showBanner margin 과 같은 값
     const FALLBACK_H = 90      // 이벤트 값이 이상할 때 쓰는 적응형 배너 높이 여유값
     const setAdHeight = h => document.documentElement.style.setProperty('--ad-banner-height', h + 'px')
-    setAdHeight(FALLBACK_H + MARGIN)  // 이벤트가 안 와도 일단 가려지지 않도록 기본값 적용
+    let reserve = FALLBACK_H + MARGIN
+    let kbOpen = false
+    setAdHeight(reserve)  // 이벤트가 안 와도 일단 가려지지 않도록 기본값 적용
     AdMob.addListener(BannerAdPluginEvents.SizeChanged, info => {
       const h = Number(info?.height)
       // 플러그인이 레이아웃 전/버그로 0 또는 비정상적으로 큰 값을 줄 수 있어 범위 밖이면 기본값 유지
-      setAdHeight((h >= 30 && h <= 150 ? h : FALLBACK_H) + MARGIN)
+      reserve = (h >= 30 && h <= 150 ? h : FALLBACK_H) + MARGIN
+      if (!kbOpen) setAdHeight(reserve)
+    })
+
+    // 키보드가 올라오면 광고 배너가 같이 올라와 입력 화면을 가린다.
+    // 입력창에 포커스가 있는 동안은 배너를 숨기고(여백도 0), 끝나면 다시 보여준다.
+    const isField = el => !!el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)
+    document.addEventListener('focusin', e => {
+      if (!isField(e.target) || kbOpen) return
+      kbOpen = true
+      setAdHeight(0)
+      AdMob.hideBanner().catch(() => {})
+    })
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {   // 입력창 → 입력창 이동 중에는 깜빡이지 않도록 잠깐 기다린 뒤 판단
+        if (!kbOpen || isField(document.activeElement)) return
+        kbOpen = false
+        setAdHeight(reserve)
+        AdMob.resumeBanner().catch(() => {})
+      }, 250)
     })
 
     await AdMob.showBanner({
