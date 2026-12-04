@@ -387,3 +387,19 @@ public class MainActivity extends BridgeActivity {
 - 21(1.0.6): 하드웨어 뒤로가기 수정 / 22(1.0.7): 위 광고 가림 수정 (versionCode 22)
 - 로컬 브랜치 `wip-admob`(광고 3초 지연·margin 0·adjustNothing·postinstall 패치)은 7월 최종 해결(margin 60)과 충돌해서 **적용하지 않음**, 보관만
 - 공통 점검 항목은 `C:\work\FARM\앱공통체크리스트.md`
+
+## 다음 버전(23) 계획 — AdMob(GMA) SDK 업그레이드 (기한: 2027년 3월 초)
+- **상태 (2026-12-04)**: 22(1.0.7) Play 검토 중. 제출 시 "GMA SDK 22.0.0 지원 종료(2026-06-30 sunset)" 경고가 떴고, "이미 해결할 계획 있음"으로 무시하고 제출함
+- **조건**: 제출 후 **90일 이내**(2027년 3월 초)에 최신 SDK로 올려야 함. 안 하면 이후 변경사항을 게시할 수 없음
+- **원인**: `@capacitor-community/admob` 5.0.0이 `play-services-ads:22.0.0`을 끌어옴 (`node_modules/@capacitor-community/admob/android/build.gradle`의 `playServicesAdsVersion` 기본값). 플러그인 최신은 9.0.0, 프로젝트는 Capacitor 5.7.x
+- **이미 시도한 것 (실패)**: `android/variables.gradle`에 `playServicesAdsVersion = '23.6.0'`을 추가 → `:capacitor-community-admob:compileDebugKotlin` 실패 `Unknown Kotlin JVM target: 21`. 변경은 되돌렸고 22 소스에는 없음
+- **할 일 순서**
+  1. 23은 **광고 SDK 업그레이드만** 한다 (한 버전에 한 가지 목적, 다른 수정 섞지 않기). 22 승인을 확인한 뒤 시작
+  2. 플러그인 최신(9.0.0)이 Capacitor 5에서 되는지 확인 (peer dependency, 요구 Capacitor 버전). 안 되면 6/7로 올릴지 비용 판단
+  3. 플러그인을 그대로 두는 경우: Kotlin jvmTarget 21 오류 해결 (플러그인 `build.gradle`의 `kotlin_version`/`jvmTarget` 또는 프로젝트에서 강제 지정) 후 `playServicesAdsVersion` 지정
+  4. `showBanner` 옵션·이벤트 이름이 바뀌었는지 확인 (`src/App.vue`: `BannerAdPluginEvents.SizeChanged`, `hideBanner`/`resumeBanner`, `margin: 60`)
+  5. 빌드: `npm install` → `npm run build` → `npx cap sync android` → **debug APK로 폰에서 확인**
+- **폰에서 확인할 것 (광고는 폰에서만 확인 가능)**: 배너가 뜨는지, 22와 같은 위치·높이인지, `--ad-banner-height`가 맞게 설정돼 모달 저장 버튼·하단 메뉴바·+버튼이 안 가려지는지, 입력창 포커스 시 광고가 숨고 닫으면 돌아오는지
+- **주의**: debug APK로 실제 광고 ID 앱을 테스트할 때 본인이 광고를 클릭하지 말 것 (무효 트래픽). 실제 광고 ID: 위 "AdMob 설정" 참고
+- 가계부만 AdMob 사용. 천하제일걷기·여행맛집·츤도쿠는 광고 없음(2026-12-04 확인) → 해당 없음
+- 업그레이드가 어려우면 임시 대안: `src/App.vue`의 `showAds: false`로 광고를 끄고 플러그인을 제거해 경고를 없애는 방법 (수익 포기)
