@@ -199,9 +199,9 @@ body {
                  display: flex; flex-direction: column; gap: 14px; }
 .modal-hd      { display: flex; justify-content: space-between; align-items: center; }
 .modal-title   { font-size: 17px; font-weight: 700; }
-.modal-ft      { position: sticky; bottom: 0; background: var(--bg-card);
+.modal-ft      { flex-shrink: 0; background: var(--bg-card);
                  padding: 12px 20px 24px; border-top: 1px solid var(--border);
-                 margin-top: 4px; margin-bottom: var(--ad-banner-height, 0px); }
+                 margin-top: 4px; }
 
 /* ── 카테고리 그리드 ── */
 .cat-grid      { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
