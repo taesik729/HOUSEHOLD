@@ -416,3 +416,10 @@ public class MainActivity extends BridgeActivity {
 - **아직 검증 안 됨 (폰에서 확인 필요)**: 배너 표시·위치·높이, `--ad-banner-height`로 모달 저장 버튼/메뉴바/+버튼 안 가려짐, 입력창 포커스 시 광고 숨김·복원, V3 탐지 여부. 플러그인 5.0.0(2023)의 `BannerExecutor`가 SDK 25 API로도 런타임에 정상 동작하는지는 컴파일 성공만으로 보장되지 않음
 - **주의**: node_modules의 플러그인은 npm install 때 되돌아갈 수 있음(이번 변경은 node_modules를 건드리지 않고 gradle 설정만 바꿈). debug APK 테스트 시 본인이 광고를 클릭하지 말 것
 - **폰 확인 결과 (debug APK, 2026-12-04)**: 광고 정상 표시 ✅, 저장 버튼·하단 메뉴바 정상 ✅, **V3 모바일 `Adware/Android.Mobiad` 탐지 사라짐** ✅ (SDK 22.0.0 → 25.0.0). 입력창 포커스 시 광고 숨김·복원은 별도 확인 안 함. **Play 배포본(AAB)에서도 V3가 안 잡는지는 배포 후 확인 필요**. 안랩 오진 신고는 하지 않음
+- **AAB 상태 (2026-12-04)**: release AAB 빌드 완료(`android/app/release/app-release.aab`, 20:32, 7.2MB, versionCode 23). Play 업로드·심사 결과는 확인 전. 승인 후 **Play 설치본에서 V3 탐지 여부 재확인**, 스토어 반영 지연이 있으니 새로 설치해서 이전 버전이 오면 업데이트를 한 번 더 누를 것
+
+### 교훈 (V3 탐지 · 광고 SDK) — 체크리스트 `C:\work\FARM\앱공통체크리스트.md`의 "광고(AdMob) 쓰는 앱" 참고
+- **광고 SDK가 오래되면 Play 경고뿐 아니라 국내 백신(V3 모바일)이 애드웨어(`Adware/Android.Mobiad.1218586`)로 탐지**할 수 있음. 앱 권한은 `INTERNET` 하나뿐이라 앱 자체가 악성은 아님. 해결은 안랩 오진 신고가 아니라 **SDK 업그레이드(22.0.0 → 25.0.0)**였고, debug APK로 탐지가 사라짐을 폰에서 확인
+- SDK 버전은 플러그인이 아니라 `android/variables.gradle`의 `playServicesAdsVersion`으로 정함. 플러그인(`@capacitor-community/admob` 5.0.0)은 Capacitor 메이저 버전에 묶여 있어서(6.x=Capacitor 6, 7.x=7, 8.x=8) 그대로 두고 변수만 바꿈
+- Google 지원 현황: 22.x sunset(2026-06-30), 23.x deprecated(2027-06-30 sunset), **24.x·25.x 지원 중**(25.x는 2028-06-30까지). 다음 번 점검 시점: 2028년 상반기 전
+- 광고 코드(`src/App.vue`)는 이번에 안 바꿈. 단 플러그인 5.0.0이 SDK 25와 컴파일은 되지만, 향후 SDK를 더 올릴 때 `BannerExecutor` 동작이 깨질 수 있으니 폰 확인 필수
