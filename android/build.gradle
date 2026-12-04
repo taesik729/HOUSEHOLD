@@ -27,3 +27,13 @@ allprojects {
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
+
+// admob 플러그인(Kotlin 포함)의 Kotlin JVM 타깃을 Java(17)와 맞춘다.
+// JDK 21로 빌드하면 Kotlin 기본 타깃이 21이 되어 "Inconsistent JVM-target" 오류가 나는 것을 막는다.
+subprojects { sp ->
+    sp.afterEvaluate {
+        sp.tasks.matching { it.name.startsWith('compile') && it.name.endsWith('Kotlin') }.configureEach { t ->
+            t.kotlinOptions.jvmTarget = '17'
+        }
+    }
+}

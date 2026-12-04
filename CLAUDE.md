@@ -403,3 +403,15 @@ public class MainActivity extends BridgeActivity {
 - **주의**: debug APK로 실제 광고 ID 앱을 테스트할 때 본인이 광고를 클릭하지 말 것 (무효 트래픽). 실제 광고 ID: 위 "AdMob 설정" 참고
 - 가계부만 AdMob 사용. 천하제일걷기·여행맛집·츤도쿠는 광고 없음(2026-12-04 확인) → 해당 없음
 - 업그레이드가 어려우면 임시 대안: `src/App.vue`의 `showAds: false`로 광고를 끄고 플러그인을 제거해 경고를 없애는 방법 (수익 포기)
+
+### 23(1.0.8) 진행 결과 (2026-12-04) — 코드 완료, 폰 확인·AAB 대기
+- **배경 추가**: 22 설치 후 V3 모바일이 `Adware/Android.Mobiad.1218586`(애드웨어)로 탐지. 안랩 신고는 하지 않고 SDK 업그레이드로 대응하기로 함(탐지가 사라질지는 폰에서 확인해야 앎)
+- **지원 상태(Google 안내)**: 22.x는 2026-06-30 sunset, **23.x는 deprecated(2027-06-30 sunset)**, 24.x·25.x 지원 중 → 23.x가 아니라 **25.0.0**으로 올림
+- **변경 (3곳)**
+  - `android/variables.gradle`: `playServicesAdsVersion = '25.0.0'`, `kotlin_version = '2.2.0'` 추가 (플러그인은 변수를 읽어 SDK/Kotlin 버전을 정함. 플러그인 5.0.0 자체는 그대로)
+  - `android/build.gradle` 맨 아래: admob 플러그인 Kotlin 컴파일 `jvmTarget = '17'` 강제 (JDK 21로 빌드 시 Kotlin 21 vs Java 17 "Inconsistent JVM-target" 오류 방지)
+  - `android/app/build.gradle`: versionCode 23 / versionName 1.0.8
+- **막혔던 과정**: SDK만 올리면 `Unknown Kotlin JVM target: 21`(Kotlin 1.8.20) → Kotlin 1.9.24로 올리니 `Inconsistent JVM-target` → jvmTarget 17 강제 → SDK 25.0.0은 Kotlin 메타데이터 2.2 요구 → Kotlin 2.2.0 → BUILD SUCCESSFUL
+- **검증된 것**: `assembleDebug` 성공, 의존성 `play-services-ads:25.0.0`, 병합 매니페스트 권한은 광고용 표준(AD_ID, ACCESS_NETWORK_STATE 등)이고 `APPLICATION_ID` 유지, debug APK 11.7MB
+- **아직 검증 안 됨 (폰에서 확인 필요)**: 배너 표시·위치·높이, `--ad-banner-height`로 모달 저장 버튼/메뉴바/+버튼 안 가려짐, 입력창 포커스 시 광고 숨김·복원, V3 탐지 여부. 플러그인 5.0.0(2023)의 `BannerExecutor`가 SDK 25 API로도 런타임에 정상 동작하는지는 컴파일 성공만으로 보장되지 않음
+- **주의**: node_modules의 플러그인은 npm install 때 되돌아갈 수 있음(이번 변경은 node_modules를 건드리지 않고 gradle 설정만 바꿈). debug APK 테스트 시 본인이 광고를 클릭하지 말 것
