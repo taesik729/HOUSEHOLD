@@ -415,3 +415,4 @@ public class MainActivity extends BridgeActivity {
 - **검증된 것**: `assembleDebug` 성공, 의존성 `play-services-ads:25.0.0`, 병합 매니페스트 권한은 광고용 표준(AD_ID, ACCESS_NETWORK_STATE 등)이고 `APPLICATION_ID` 유지, debug APK 11.7MB
 - **아직 검증 안 됨 (폰에서 확인 필요)**: 배너 표시·위치·높이, `--ad-banner-height`로 모달 저장 버튼/메뉴바/+버튼 안 가려짐, 입력창 포커스 시 광고 숨김·복원, V3 탐지 여부. 플러그인 5.0.0(2023)의 `BannerExecutor`가 SDK 25 API로도 런타임에 정상 동작하는지는 컴파일 성공만으로 보장되지 않음
 - **주의**: node_modules의 플러그인은 npm install 때 되돌아갈 수 있음(이번 변경은 node_modules를 건드리지 않고 gradle 설정만 바꿈). debug APK 테스트 시 본인이 광고를 클릭하지 말 것
+- **폰 확인 결과 (debug APK, 2026-12-04)**: 광고 정상 표시 ✅, 저장 버튼·하단 메뉴바 정상 ✅, **V3 모바일 `Adware/Android.Mobiad` 탐지 사라짐** ✅ (SDK 22.0.0 → 25.0.0). 입력창 포커스 시 광고 숨김·복원은 별도 확인 안 함. **Play 배포본(AAB)에서도 V3가 안 잡는지는 배포 후 확인 필요**. 안랩 오진 신고는 하지 않음
