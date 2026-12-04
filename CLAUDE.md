@@ -75,7 +75,7 @@ mAdView.post(() -> {
 
 ### 기타 변경사항
 - `mAdViewLayout`(RelativeLayout 래퍼) 제거 → `mAdView` 직접 CoordinatorLayout에 추가
-- `src/App.vue`: `bannerAdSizeChanged` 이벤트로 `--ad-banner-height` CSS 변수 설정
+- `src/App.vue`: AdMob `SizeChanged` 이벤트로 `--ad-banner-height` CSS 변수 설정 (**2026-12-04 복구** — 한동안 이 코드가 없어서 변수가 항상 0px이었음, 아래 "2026-12-04" 섹션 참고)
 - `src/assets/main.css`: `.bottom-nav`, `.btn-fab`, `.modal-overlay` 에 `var(--ad-banner-height, 0px)` 적용
 - `scripts/BannerExecutor.java` 저장 + `package.json` postinstall 스크립트로 `npm install` 후에도 수정 보존
 
@@ -377,8 +377,13 @@ public class MainActivity extends BridgeActivity {
 - 모든 세션에 적용
 - **구현 전 설계 먼저**: 새 기능 구현 전 반드시 폴더 구조·상태 흐름을 먼저 설계하고 사용자 확인 후 구현
 
-## 다음 버전(21, 1.0.6) 계획 (2026-12-03)
-- 20(1.0.5)은 Play 검토 중 (로그아웃 `scope: 'local'`, minSdkVersion 24, 로그인 세부정보 테스트 계정 등록)
-- **21에는 하드웨어 뒤로가기 수정만 포함**: `src/main.js`의 `backButton` 리스너(홈·로그인에서 종료, 개인정보방침·재설정은 로그인으로, 그 외 `router.back()`). 코드는 이미 `main`에 있음 → 20이 게시된 뒤 versionCode 21 / versionName 1.0.6, `npm run build` → `npx cap sync android` → AAB
-- 로컬 브랜치 `wip-admob`(광고 3초 지연·margin 0·adjustNothing·postinstall 패치)은 7월 3일 최종 해결(margin 60)과 충돌해서 **적용하지 않기로 함**, 보관만. 필요하면 `postinstall` 한 줄만 따로 가져올 수 있음
+## 2026-12-04 — 모달 저장 버튼이 광고에 가려지던 문제 (22, 1.0.7)
+- **증상**: 내역 추가/수정 모달의 저장 버튼이 하단 광고 배너 밑에 가려짐 (21 배포 후 발견)
+- **원인**: `main.css`는 `var(--ad-banner-height, 0px)`를 쓰는데, **이 변수를 설정하는 코드가 `App.vue`에 없었음** → 항상 0px. 위 7월 문서엔 "App.vue에서 설정"이라 적혀 있었지만 실제 코드엔 없었음(문서가 틀림)
+- **헛수고**: `.modal-ft`의 padding / margin-bottom / flex-shrink만 3번 바꿨으나(`b3e99c3`, `f0f5688`, `e75eaad`) 변수가 0이라 전부 무효. CSS 수정은 이 변수를 쓰는 한 의미 없음
+- **수정**: `App.vue`에서 `AdMob.addListener(BannerAdPluginEvents.SizeChanged)`로 `--ad-banner-height = 배너높이 + margin(60)` 설정. 이벤트가 안 오거나 값이 30~150 밖이면 기본값(90+60=150px) 사용. APK로 폰에서 확인 완료
+- **교훈**: CSS 변수를 쓰는 수정은 먼저 **그 변수를 누가 설정하는지 grep**. 문서보다 코드를 믿기. 같은 증상을 두 번 고쳐도 안 되면 방식이 아니라 원인을 의심. 광고는 네이티브라 폰(APK)에서만 확인 가능
+- **광고 테스트 주의**: debug APK로 실제 광고 ID 앱을 테스트할 때 본인이 광고를 클릭하지 말 것(무효 트래픽)
+- 21(1.0.6): 하드웨어 뒤로가기 수정 / 22(1.0.7): 위 광고 가림 수정 (versionCode 22)
+- 로컬 브랜치 `wip-admob`(광고 3초 지연·margin 0·adjustNothing·postinstall 패치)은 7월 최종 해결(margin 60)과 충돌해서 **적용하지 않음**, 보관만
 - 공통 점검 항목은 `C:\work\FARM\앱공통체크리스트.md`
